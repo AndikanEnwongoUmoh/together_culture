@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register New Admin | Together Culture</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    body { background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 50%, #ffe6e6 100%); }
+    .page-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem;
+    }
+    .form-box { max-width: 440px; }
+    .form-box h2 { margin-bottom: 0.4rem; }
+    .form-subtext { color: var(--text-light); font-size: 0.88rem; margin-bottom: 1.75rem; }
+    .submit-btn {
+      width: 100%; padding: 0.85rem; font-size: 1rem; margin-top: 1.25rem;
+      border-radius: var(--radius-sm); cursor: pointer;
+      font-family: var(--font-body); font-weight: 700;
+      background: var(--plum); color: white; border: none;
+      transition: background var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--lavender); }
+    .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">Together Culture</a>
+  <span style="font-size:0.9rem;opacity:0.8;">Admin Panel</span>
+  <a href="dashboard.html"><button class="btn btn-outline" style="font-size:0.85rem;padding:0.45rem 1rem;">← Back to Dashboard</button></a>
+</header>
+
+<main class="page-wrap">
+  <div class="form-box">
+    <h2>Register New Admin</h2>
+    <p class="form-subtext">This will create an approved administrator account immediately.</p>
+
+    <div id="alert" class="alert"></div>
+
+    <div class="input-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="admin@togetherculture.org" required />
+    </div>
+
+    <div class="input-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="adminusername" required />
+    </div>
+
+    <div class="input-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Min. 6 characters" required />
+    </div>
+
+    <div class="input-group">
+      <label for="gender">Gender</label>
+      <select id="gender">
+        <option value="">Prefer not to say</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Non-binary">Non-binary</option>
+      </select>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+      Register Admin
+    </button>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>10 Mowbray Close, Hendon, Sunderland, SR2 8JA</div>
+  <div>&copy; 2025 Together Culture. All rights reserved.</div>
+</footer>
+
+<script>
+  // Auth guard — only admins should reach this page
+  async function checkAuth() {
+    try {
+      const res = await fetch('/api/me');
+      if (!res.ok) { window.location.href = '/login.html'; return; }
+      const user = await res.json();
+      if (user.role !== 'administrator') { window.location.href = '/userdashboard.html'; }
+    } catch { window.location.href = '/login.html'; }
+  }
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('alert');
+    el.textContent = msg;
+    el.className = `alert alert-${type} show`;
+  }
+
+  async function handleSubmit() {
+    const email    = document.getElementById('email').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const gender   = document.getElementById('gender').value;
+    const btn      = document.getElementById('submitBtn');
+
+    document.getElementById('alert').className = 'alert';
+
+    if (!email || !username || !password) {
+      showAlert('Email, username, and password are required.', 'error'); return;
+    }
+    if (password.length < 6) {
+      showAlert('Password must be at least 6 characters.', 'error'); return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Registering…';
+
+    try {
+      const res  = await fetch('/admin_register', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, username, password, gender })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showAlert(data.error || 'Registration failed.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'Register Admin';
+        return;
+      }
+
+      showAlert('Admin registered successfully!', 'success');
+      btn.innerHTML = '✓ Done!';
+      document.getElementById('email').value    = '';
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = 'Register Admin';
+      }, 2500);
+
+    } catch (err) {
+      showAlert('Network error. Please try again.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Register Admin';
+    }
+  }
+
+  checkAuth();
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | Together Culture</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    body { background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 50%, #ffe6e6 100%); }
+    .page-wrap {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+    }
+    .form-box { max-width: 520px; }
+    .form-subtext { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.75rem; }
+    .form-subtext a { color: var(--lavender); font-weight: 600; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* Interests checkboxes */
+    .interests-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+    .interest-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--cream);
+      border: 1.5px solid var(--pink-border);
+      border-radius: 100px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .interest-chip input { display: none; }
+    .interest-chip:hover { border-color: var(--lavender); background: #f3e8ff; }
+    .interest-chip.checked {
+      background: var(--lavender);
+      color: white;
+      border-color: var(--lavender);
+    }
+
+    .pw-strength { height: 4px; border-radius: 2px; margin-top: 0.4rem; background: #e5e7eb; overflow: hidden; }
+    .pw-strength-bar { height: 100%; width: 0%; transition: width 0.3s, background 0.3s; border-radius: 2px; }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--plum);
+      margin: 1.25rem 0 0.6rem;
+      border-top: 1px solid var(--pink-border);
+      padding-top: 1.25rem;
+    }
+
+    .submit-btn {
+      width: 100%; padding: 0.85rem;
+      font-size: 1rem; margin-top: 1.5rem;
+      border-radius: var(--radius-sm); cursor: pointer;
+      font-family: var(--font-body); font-weight: 700;
+      background: var(--plum); color: white; border: none;
+      transition: background var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--lavender); }
+    .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">Together Culture</a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="login.html">Log In</a>
+  </nav>
+  <a href="login.html"><button class="btn btn-primary">Log In</button></a>
+</header>
+
+<main class="page-wrap">
+  <div class="form-box">
+    <h2>Create your account</h2>
+    <p class="form-subtext">Already a member? <a href="login.html">Sign in here</a></p>
+
+    <div id="alert" class="alert"></div>
+
+    <div class="form-row">
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" required />
+      </div>
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="yourname" required />
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="gender">Gender</label>
+      <select id="gender">
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Non-binary">Non-binary</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Min. 6 characters" required oninput="checkStrength(this.value)" />
+        <div class="pw-strength"><div class="pw-strength-bar" id="strengthBar"></div></div>
+      </div>
+      <div class="input-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Repeat password" required />
+      </div>
+    </div>
+
+    <p class="section-label">Your Interests</p>
+    <div class="interests-grid" id="interestsGrid">
+      <label class="interest-chip"><input type="checkbox" name="interests" value="Creating" onchange="toggleChip(this)"> 🎨 Creating</label>
+      <label class="interest-chip"><input type="checkbox" name="interests" value="Experiencing" onchange="toggleChip(this)"> 🎭 Experiencing</label>
+      <label class="interest-chip"><input type="checkbox" name="interests" value="Sharing" onchange="toggleChip(this)"> 🤝 Sharing</label>
+      <label class="interest-chip"><input type="checkbox" name="interests" value="Working" onchange="toggleChip(this)"> 💼 Working</label>
+      <label class="interest-chip"><input type="checkbox" name="interests" value="Caring" onchange="toggleChip(this)"> 💚 Caring</label>
+    </div>
+
+    <p class="section-label">Account Type</p>
+    <div class="input-group">
+      <label for="role">Registering as</label>
+      <select id="role">
+        <option value="2">Visitor / Community Member</option>
+        <option value="1">Administrator (requires approval)</option>
+      </select>
+    </div>
+
+    <button class="submit-btn" id="registerBtn" onclick="handleRegister()">
+      Create Account
+    </button>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>10 Mowbray Close, Hendon, Sunderland, SR2 8JA</div>
+  <div>&copy; 2025 Together Culture. All rights reserved.</div>
+</footer>
+
+<script>
+  function toggleChip(checkbox) {
+    checkbox.closest('.interest-chip').classList.toggle('checked', checkbox.checked);
+  }
+
+  function checkStrength(val) {
+    const bar = document.getElementById('strengthBar');
+    let strength = 0;
+    if (val.length >= 6) strength++;
+    if (val.length >= 10) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[0-9!@#$%^&*]/.test(val)) strength++;
+    const colors = ['#ef4444','#f97316','#eab308','#22c55e'];
+    const widths = ['25%','50%','75%','100%'];
+    bar.style.width   = widths[strength - 1] || '0%';
+    bar.style.background = colors[strength - 1] || '#e5e7eb';
+  }
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('alert');
+    el.textContent = msg;
+    el.className = `alert alert-${type} show`;
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function handleRegister() {
+    const email           = document.getElementById('email').value.trim();
+    const username        = document.getElementById('username').value.trim();
+    const gender          = document.getElementById('gender').value;
+    const password        = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const role_id         = document.getElementById('role').value;
+    const interests       = [...document.querySelectorAll('input[name="interests"]:checked')].map(c => c.value);
+    const btn             = document.getElementById('registerBtn');
+
+    document.getElementById('alert').className = 'alert';
+
+    if (!email || !username || !password || !confirmPassword) {
+      showAlert('Please fill in all required fields.', 'error'); return;
+    }
+    if (password !== confirmPassword) {
+      showAlert('Passwords do not match.', 'error'); return;
+    }
+    if (password.length < 6) {
+      showAlert('Password must be at least 6 characters.', 'error'); return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Creating account…';
+
+    try {
+      const res  = await fetch('/api/register', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, username, password, confirmPassword, gender, interests, role_id })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showAlert(data.error || 'Registration failed.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'Create Account';
+        return;
+      }
+
+      showAlert(data.message, 'success');
+      btn.innerHTML = '✓ Done!';
+      setTimeout(() => { window.location.href = 'login.html'; }, 1800);
+
+    } catch (err) {
+      showAlert('Network error. Please try again.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Create Account';
+    }
+  }
+</script>
+</body>
+</html>

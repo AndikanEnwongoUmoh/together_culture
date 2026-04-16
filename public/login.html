@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Together Culture</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <style>
+    body { background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 50%, #ffe6e6 100%); }
+    .page-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+    }
+    .split { display: flex; gap: 4rem; align-items: center; max-width: 920px; width: 100%; }
+    .split-left { flex: 1; display: none; }
+    .split-left h2 {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      color: var(--plum-dark);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .split-left p { color: var(--text-mid); font-size: 1.05rem; line-height: 1.7; }
+    .split-right { flex: 1; min-width: 280px; }
+
+    .form-box { margin: 0 auto; }
+    .form-box h2 { margin-bottom: 0.5rem; }
+    .form-subtext { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.75rem; }
+    .form-subtext a { color: var(--lavender); font-weight: 600; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.8rem;
+      font-size: 1rem;
+      margin-top: 1.25rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 700;
+      background: var(--plum);
+      color: white;
+      border: none;
+      transition: background var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--lavender); }
+    .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    @media (min-width: 700px) { .split-left { display: block; } }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">Together Culture</a>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <a href="register.html">Sign Up</a>
+  </nav>
+  <a href="register.html"><button class="btn btn-primary">Register</button></a>
+</header>
+
+<main class="page-wrap">
+  <div class="split">
+    <div class="split-left">
+      <h2>Welcome back to the community.</h2>
+      <p>Log in to access your dashboard, manage your membership, explore content, and connect with thousands of members across the Together Culture network.</p>
+    </div>
+    <div class="split-right">
+      <div class="form-box">
+        <h2>Log In</h2>
+        <p class="form-subtext">No account? <a href="register.html">Create one here</a></p>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="input-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required />
+        </div>
+
+        <button class="submit-btn" id="loginBtn" onclick="handleLogin()">
+          Log In
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>10 Mowbray Close, Hendon, Sunderland, SR2 8JA</div>
+  <div>&copy; 2025 Together Culture. All rights reserved.</div>
+</footer>
+
+<script>
+  async function handleLogin() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('loginBtn');
+    const alert    = document.getElementById('alert');
+
+    alert.className = 'alert';
+    alert.textContent = '';
+
+    if (!email || !password) {
+      showAlert('Please fill in all fields.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+    try {
+      const res  = await fetch('/api/login', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showAlert(data.error || 'Login failed.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'Log In';
+        return;
+      }
+
+      showAlert('Login successful! Redirecting…', 'success');
+      setTimeout(() => { window.location.href = data.dashboard; }, 800);
+
+    } catch (err) {
+      showAlert('Network error. Please try again.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Log In';
+    }
+  }
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('alert');
+    el.textContent = msg;
+    el.className = `alert alert-${type} show`;
+  }
+
+  // Allow Enter key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Together Culture</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body { background: #f8f0fb; }
+
+    .layout { display: flex; flex: 1; min-height: 0; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      background: var(--plum-dark);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 0;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.9);
+      padding: 0 1.5rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 1rem;
+    }
+    .sidebar-brand span { display: block; font-size: 0.72rem; font-family: var(--font-body); opacity: 0.6; margin-top: 0.2rem; font-weight: 500; }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1.5rem;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border-left-color: var(--lavender-lt);
+    }
+    .nav-link .icon { font-size: 1.1rem; width: 1.4rem; text-align: center; }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Main content */
+    .main { flex: 1; overflow-y: auto; padding: 2rem 2.5rem; }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      color: var(--plum-dark);
+      margin-bottom: 0.3rem;
+    }
+    .page-sub { color: var(--text-light); font-size: 0.9rem; margin-bottom: 2rem; }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Charts */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .chart-card {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226,184,192,0.3);
+    }
+    .chart-card h3 { font-size: 1rem; color: var(--plum); margin-bottom: 1rem; font-weight: 700; }
+    .chart-wrap { position: relative; height: 220px; }
+
+    /* Members table section */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .section-header h3 { font-size: 1.05rem; font-weight: 700; color: var(--plum-dark); }
+
+    .table-wrap {
+      background: white;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226,184,192,0.3);
+      overflow-x: auto;
+    }
+
+    .action-row { display: flex; gap: 0.5rem; }
+    .btn-sm {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-sm:hover { opacity: 0.85; }
+    .btn-approve { background: #dcfce7; color: #15803d; }
+    .btn-reject  { background: #fee2e2; color: #b91c1c; }
+    .btn-delete  { background: #f1f5f9; color: #475569; }
+
+    /* Pending section */
+    .pending-badge {
+      background: var(--rose);
+      color: white;
+      border-radius: 100px;
+      padding: 0.1rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 0.4rem;
+    }
+
+    /* Tab system */
+    .tabs { display: flex; gap: 0.25rem; margin-bottom: 1.5rem; background: white; padding: 0.35rem; border-radius: var(--radius-sm); width: fit-content; box-shadow: var(--shadow-sm); }
+    .tab { padding: 0.5rem 1.25rem; border-radius: 6px; border: none; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; background: none; color: var(--text-mid); }
+    .tab.active { background: var(--plum); color: white; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .main { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">Together Culture</a>
+  <span id="welcomeMsg" style="font-size:0.9rem;opacity:0.85;">Admin Panel</span>
+  <button class="btn btn-outline" onclick="logout()" style="font-size:0.85rem;padding:0.45rem 1rem;">Sign Out</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      Admin Portal
+      <span>Together Culture</span>
+    </div>
+    <a href="dashboard.html" class="nav-link active"><span class="icon">📊</span> Dashboard</a>
+    <a href="#" class="nav-link" onclick="showTab('members')"><span class="icon">👥</span> All Members</a>
+    <a href="#" class="nav-link" onclick="showTab('pending')"><span class="icon">⏳</span> Pending Approvals</a>
+    <a href="adminpage.html" class="nav-link"><span class="icon">➕</span> Add Admin</a>
+    <div class="sidebar-footer">
+      <button class="btn btn-danger" style="width:100%;font-size:0.85rem;" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub" id="dateLabel"></p>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><span class="stat-label">Total Members</span><span class="stat-value" id="stat-total">—</span></div>
+      <div class="stat-card light"><span class="stat-label">Active Users</span><span class="stat-value" id="stat-active">—</span></div>
+      <div class="stat-card light"><span class="stat-label">Pending</span><span class="stat-value" id="stat-pending">—</span></div>
+      <div class="stat-card light"><span class="stat-label">Revenue</span><span class="stat-value" id="stat-revenue">—</span></div>
+      <div class="stat-card light"><span class="stat-label">Conversion</span><span class="stat-value" id="stat-conversion">—</span></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Membership Growth</h3>
+        <div class="chart-wrap"><canvas id="growthChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Member Categories</h3>
+        <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tables -->
+    <div class="tabs">
+      <button class="tab active" id="tab-members" onclick="showTab('members')">All Members</button>
+      <button class="tab" id="tab-pending" onclick="showTab('pending')">Pending <span class="pending-badge" id="pendingCount">0</span></button>
+    </div>
+
+    <!-- Members Table -->
+    <div id="view-members">
+      <div class="section-header">
+        <h3>Registered Members</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th><th>Email</th><th>Gender</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="membersBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-light);">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pending Table -->
+    <div id="view-pending" style="display:none;">
+      <div class="section-header">
+        <h3>Pending Approvals</h3>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th><th>Email</th><th>Gender</th><th>Interests</th><th>Requested Role</th><th>Applied</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pendingBody"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-light);">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Auth guard
+  async function checkAuth() {
+    try {
+      const res = await fetch('/api/me');
+      if (!res.ok) { window.location.href = '/login.html'; return; }
+      const user = await res.json();
+      if (user.role !== 'administrator') { window.location.href = '/userdashboard.html'; return; }
+      document.getElementById('welcomeMsg').textContent = `Welcome, ${user.username}`;
+    } catch { window.location.href = '/login.html'; }
+  }
+
+  async function loadStats() {
+    try {
+      const res  = await fetch('/api/admin/stats');
+      const data = await res.json();
+      document.getElementById('stat-total').textContent      = data.totalMembers?.toLocaleString() || '—';
+      document.getElementById('stat-active').textContent     = data.activeUsers?.toLocaleString()  || '—';
+      document.getElementById('stat-pending').textContent    = data.pendingUsers || '—';
+      document.getElementById('stat-revenue').textContent    = data.revenue ? `£${data.revenue.toLocaleString()}` : '—';
+      document.getElementById('stat-conversion').textContent = data.conversionRate ? `${data.conversionRate}%` : '—';
+      document.getElementById('pendingCount').textContent    = data.pendingUsers || 0;
+    } catch { /* non-fatal */ }
+  }
+
+  async function loadMembers() {
+    try {
+      const res  = await fetch('/api/admin/members');
+      const rows = await res.json();
+      const tbody = document.getElementById('membersBody');
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-light);">No members yet.</td></tr>'; return; }
+      tbody.innerHTML = rows.map(u => `
+        <tr>
+          <td><strong>${esc(u.username)}</strong></td>
+          <td>${esc(u.email)}</td>
+          <td>${esc(u.gender || '—')}</td>
+          <td><span class="badge badge-purple">${esc(u.role)}</span></td>
+          <td><span class="badge ${u.status === 'approved' ? 'badge-green' : u.status === 'pending' ? 'badge-yellow' : 'badge-red'}">${esc(u.status)}</span></td>
+          <td style="color:var(--text-light);font-size:0.82rem;">${new Date(u.created_at).toLocaleDateString('en-GB')}</td>
+          <td>
+            <div class="action-row">
+              <button class="btn-sm btn-delete" onclick="deleteUser(${u.id}, this)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    } catch { document.getElementById('membersBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--rose);">Failed to load members.</td></tr>'; }
+  }
+
+  async function loadPending() {
+    try {
+      const res  = await fetch('/api/admin/pending');
+      const rows = await res.json();
+      const tbody = document.getElementById('pendingBody');
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-light);">No pending approvals 🎉</td></tr>'; return; }
+      tbody.innerHTML = rows.map(u => `
+        <tr id="pending-row-${u.id}">
+          <td><strong>${esc(u.username)}</strong></td>
+          <td>${esc(u.email)}</td>
+          <td>${esc(u.gender || '—')}</td>
+          <td style="font-size:0.82rem;color:var(--text-mid);">${esc(u.interests || '—')}</td>
+          <td><span class="badge badge-purple">${esc(u.role)}</span></td>
+          <td style="color:var(--text-light);font-size:0.82rem;">${new Date(u.created_at).toLocaleDateString('en-GB')}</td>
+          <td>
+            <div class="action-row">
+              <button class="btn-sm btn-approve" onclick="approveUser(${u.id}, '${u.role}', this)">Approve</button>
+              <button class="btn-sm btn-reject"  onclick="rejectUser(${u.id}, this)">Reject</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    } catch { document.getElementById('pendingBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--rose);">Failed to load pending.</td></tr>'; }
+  }
+
+  async function approveUser(id, role, btn) {
+    btn.disabled = true; btn.textContent = '…';
+    const res = await fetch('/api/admin/approve', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: id, role })
+    });
+    if (res.ok) {
+      document.getElementById(`pending-row-${id}`)?.remove();
+      loadStats();
+    } else { btn.disabled = false; btn.textContent = 'Approve'; alert('Failed to approve.'); }
+  }
+
+  async function rejectUser(id, btn) {
+    if (!confirm('Reject this user?')) return;
+    btn.disabled = true; btn.textContent = '…';
+    const res = await fetch('/api/admin/reject', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: id })
+    });
+    if (res.ok) document.getElementById(`pending-row-${id}`)?.remove();
+    else { btn.disabled = false; btn.textContent = 'Reject'; }
+  }
+
+  async function deleteUser(id, btn) {
+    if (!confirm('Permanently delete this user?')) return;
+    btn.disabled = true;
+    const res = await fetch(`/api/admin/delete/${id}`, { method: 'DELETE' });
+    if (res.ok) { btn.closest('tr').remove(); loadStats(); }
+    else { btn.disabled = false; alert('Delete failed.'); }
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/login.html';
+  }
+
+  function showTab(tab) {
+    document.getElementById('view-members').style.display = tab === 'members' ? 'block' : 'none';
+    document.getElementById('view-pending').style.display = tab === 'pending'  ? 'block' : 'none';
+    document.getElementById('tab-members').classList.toggle('active', tab === 'members');
+    document.getElementById('tab-pending').classList.toggle('active', tab === 'pending');
+  }
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(str || ''));
+    return d.innerHTML;
+  }
+
+  function buildCharts() {
+    // Membership Growth Line Chart
+    const ctx1 = document.getElementById('growthChart').getContext('2d');
+    new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+        datasets: [
+          { label: 'Community member',   data: [320, 280, 340, 400, 380], borderColor: '#4b244a', backgroundColor: 'rgba(75,36,74,0.06)', tension: 0.45, pointRadius: 4, pointBackgroundColor: '#4b244a' },
+          { label: 'Key access member',  data: [210, 340, 220, 300, 260], borderColor: '#9d4edd', backgroundColor: 'rgba(157,78,221,0.06)', tension: 0.45, pointRadius: 4, pointBackgroundColor: '#9d4edd' },
+          { label: 'Creative workspace', data: [150, 180, 130, 350, 310], borderColor: '#e63946', backgroundColor: 'rgba(230,57,70,0.05)', tension: 0.45, pointRadius: 4, pointBackgroundColor: '#e63946' },
+          { label: 'Guest',              data: [80, 100, 70, 120, 310],  borderColor: '#c77dff', backgroundColor: 'rgba(199,125,255,0.05)', tension: 0.45, pointRadius: 4, pointBackgroundColor: '#c77dff' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, grid: { color: '#f3e0e8' } }, x: { grid: { display: false } } }
+      }
+    });
+
+    // Categories Donut
+    const ctx2 = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Moderator', 'Member', 'Guest'],
+        datasets: [{ data: [15, 65, 20], backgroundColor: ['#4b244a', '#9d4edd', '#e2b8c0'], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+        },
+        cutout: '65%'
+      }
+    });
+  }
+
+  // Init
+  document.getElementById('dateLabel').textContent = `Today is ${new Date().toLocaleDateString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric' })}`;
+  checkAuth().then(() => {
+    loadStats();
+    loadMembers();
+    loadPending();
+    buildCharts();
+  });
+</script>
+</body>
+</html>
